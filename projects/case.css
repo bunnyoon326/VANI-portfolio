@@ -1,0 +1,38 @@
+.case-body{background:#131313;color:#f4f2f9;min-width:0;font-weight:400}
+.case-body a,.vani-new-work a{color:inherit}
+.case-body a:focus-visible,.vani-new-work a:focus-visible{outline:2px solid #cfbcff;outline-offset:5px}
+.case-wrap{width:min(1200px,calc(100% - 80px));margin-inline:auto;min-width:0}
+.case-skip{position:fixed;z-index:5;inset:12px auto auto 12px;padding:12px;background:#131313;transform:translateY(-200%)}
+.case-skip:focus{transform:none}
+.case-bar,.case-footer{border-bottom:1px solid #31283e}
+.case-bar .case-wrap,.case-footer .case-wrap{display:flex;justify-content:space-between;align-items:center;min-height:74px;gap:16px}
+.case-wordmark{font-size:28px;line-height:1;font-weight:800;letter-spacing:-.08em;text-decoration:none}
+.case-wordmark span,.case-index,.case-kicker{color:#cfbcff}
+.case-back{font-size:14px;font-weight:600;text-underline-offset:5px}
+.case-hero{padding:clamp(48px,8vw,116px) 0 40px}
+.case-kicker,.case-index{letter-spacing:.16em;font-size:14px;font-weight:700;margin:0 0 14px}
+.case-hero h1{font-size:clamp(42px,7vw,106px);line-height:1;letter-spacing:-.075em;word-break:keep-all;overflow-wrap:anywhere;margin:0 0 23px;font-weight:750}
+.case-summary{max-width:48ch;font-size:clamp(17px,2.05vw,24px);line-height:1.58;color:#d3cbe1;margin:0;overflow-wrap:anywhere;word-break:keep-all}
+.case-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 30px;margin:38px 0 0;padding:22px 0 0;border-top:1px solid #40364e}
+.case-meta div{min-width:0}.case-meta dt{color:#bdafcf;font-size:14px;margin:0 0 5px}.case-meta dd{margin:0;font-size:16px;overflow-wrap:anywhere}
+.case-image{display:block;width:100%;height:auto;border:1px solid #3a304b;border-radius:18px;background:#20192b}
+.case-cover{margin:0 0 18px}.case-cover .case-image{max-height:750px;object-fit:contain}
+.case-placeholder{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:210px;aspect-ratio:2/1;border:1px solid #594873;border-radius:18px;background:linear-gradient(138deg,#20162f,#100e16 68%);color:#f4edff;text-align:center;padding:24px}
+.case-cover .case-placeholder{aspect-ratio:16/8;min-height:240px}
+.case-placeholder:before,.case-placeholder:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #8d6eb5;border-radius:50%;width:min(34vw,370px);aspect-ratio:1;transform:translate(-36%,18%);background:radial-gradient(circle at 30% 25%,#7251a177,transparent 70%)}
+.case-placeholder:after{transform:translate(34%,-16%);background:none}
+.case-place-label{border:1px solid #806bad;border-radius:999px;background:#1a1427;padding:8px 16px;font-size:14px;font-weight:700}
+.case-section{display:grid;grid-template-columns:minmax(145px,.42fr) minmax(0,1fr);gap:24px 42px;border-top:1px solid #372e45;padding:clamp(28px,5vw,62px) 0}
+.case-section h2{font-size:clamp(25px,3.8vw,48px);letter-spacing:-.055em;line-height:1.1;margin:0;overflow-wrap:anywhere}
+.case-prose{font-size:clamp(16px,1.7vw,19px);line-height:1.76;color:#dad1e7;margin:0;white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
+.case-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.case-gallery figure{margin:0;min-width:0}.case-gallery figure:only-child{grid-column:1/-1}
+.case-gallery figcaption{color:#c9bdd8;font-size:14px;line-height:1.55;padding:10px 2px 0;overflow-wrap:anywhere}
+.case-foot-action{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 0 65px}.case-button{color:#f4edff;text-decoration:none;border:1px solid #8a70ba;border-radius:999px;padding:11px 17px;font-weight:650;font-size:14px}
+.case-button:hover{background:#34264b}.case-status{padding:65px 0;line-height:1.7}.case-footer{border-top:1px solid #31283e;border-bottom:0}
+.vani-new-work{padding:0 0 38px}.vani-new-work h2{margin:0 0 18px;font-size:clamp(26px,4vw,44px);letter-spacing:-.04em}
+.vani-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.vani-project-card{display:block;padding:12px;border:1px solid #413552;border-radius:16px;text-decoration:none;overflow-wrap:anywhere}
+.vani-project-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:9px;margin:0 0 13px}
+.vani-project-card strong{font-size:19px}.vani-project-card p{margin:5px 0 4px;font-size:15px;color:#c9bdd8}
+@media(max-width:700px){.case-wrap{width:calc(100% - 40px)}.case-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.case-section{grid-template-columns:1fr;gap:13px}.case-gallery{grid-template-columns:1fr}.case-footer .case-wrap,.case-bar .case-wrap{min-height:62px}.vani-project-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.case-body{scroll-behavior:auto}}

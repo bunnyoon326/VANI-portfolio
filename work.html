@@ -11,6 +11,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="img/cover_img.png" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="projects/case.css" />
+    <script src="projects/case.js" defer></script>
     <link rel="apple-touch-icon" sizes="57x57" href="favi/apple-icon-57x57.png" />
     <link rel="apple-touch-icon" sizes="60x60" href="favi/apple-icon-60x60.png" />
     <link rel="apple-touch-icon" sizes="72x72" href="favi/apple-icon-72x72.png" />
@@ -35,6 +37,11 @@
     <main class="work-page" aria-label="Work 페이지">
       <section class="work-gallery-section section">
         <div class="container">
+          <section class="vani-new-work" aria-labelledby="vani-new-work-title">
+            <h2 id="vani-new-work-title">Case Studies</h2>
+            <div id="vani-project-list"></div>
+            <p id="vani-template-link"><a href="project.html?demo=1">프로젝트 상세 템플릿 보기</a></p>
+          </section>
           <div class="work-filter" role="tablist" aria-label="포트폴리오 필터">
             <button class="work-filter-btn active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
             <button class="work-filter-btn" type="button" data-filter="website" data-en="Website" data-ko="웹사이트" role="tab" aria-selected="false">Website</button>
