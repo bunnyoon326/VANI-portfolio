@@ -1,0 +1,92 @@
+<!doctype html><html lang="ko"><head><base target="_top"><style>
+:root{color-scheme:dark;background:#131313;color:#f4f2f9;font:400 16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}
+body{width:min(960px,calc(100% - 40px));margin:35px auto}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.055em;margin:4px 0 12px} small,.hint{color:#c3b5d8}section{margin:20px 0 35px;padding:20px;border:1px solid #514265;border-radius:16px}
+label{display:grid;gap:5px;margin:11px 0;font-size:15px}input,textarea,select,button{font:inherit;color:inherit;background:#201929;border:1px solid #6f5d86;border-radius:10px;padding:9px 12px;max-width:100%;min-height:44px}textarea{min-height:93px;resize:vertical}button{cursor:pointer}button.primary{background:#c9aeff;color:#170e26;font-weight:700}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:2px solid #d8c6ff;outline-offset:3px}
+.actions,.grid{display:grid;gap:12px}.actions{display:flex;flex-wrap:wrap}.grid{grid-template-columns:1fr 1fr}.grid>*{min-width:0}
+fieldset{min-width:0;margin:14px 0;border:1px solid #514265;border-radius:12px}legend{font-weight:700}.status{min-height:24px;color:#d8c6ff;overflow-wrap:anywhere;position:sticky;top:0;background:#131313;padding:6px 0;z-index:1}.status:empty{padding:0;min-height:0}[hidden]{display:none!important}
+@media(max-width:620px){.grid{grid-template-columns:1fr}section{padding:15px}}
+</style></head><body>
+<small>VANI STUDIO · PRIVATE</small><h1>프로젝트 관리자</h1>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<section id="access"><form id="login"><label>관리자 비밀번호<input id="password" type="password" required maxlength="256" autocomplete="current-password"></label><button class="primary">들어가기</button></form></section>
+<div id="desk" hidden>
+<section><div class="actions"><select id="pick" aria-label="저장한 초안"></select><button type="button" id="new">새 프로젝트</button></div>
+<p class="hint">초안은 비공개 Google Drive에만 보관돼요. ‘공개 게시’를 눌러야 입력한 내용과 선택한 이미지가 공개 사이트로 올라가요.</p></section>
+<form id="editor">
+<section><h2>기본 정보</h2><div class="grid"><label>프로젝트명<input name="title" maxlength="130" required></label><label>주소 ID (예: brand-redesign)<input name="slug" required maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+<label>분류<input name="category" maxlength="65" placeholder="Website / Editorial / Brand"></label><label>내 역할<input name="role" maxlength="210"></label><label>기간<input name="period" maxlength="90"></label><label>도구<input name="tools" maxlength="180"></label></div>
+<label>한 줄 소개<textarea name="summary" maxlength="550"></textarea></label></section>
+<section><h2>프로젝트 이야기</h2><label>배경과 목표<textarea name="challenge" maxlength="3000"></textarea></label><label>제작 방향<textarea name="approach" maxlength="3000"></textarea></label><label>결과 (확인된 내용만)<textarea name="outcome" maxlength="3000"></textarea></label><label>공개 사이트 링크 (선택)<input name="liveUrl" type="url" maxlength="800" placeholder="https://"></label></section>
+<section><h2>대표 이미지와 주요 화면</h2><p class="hint">선택한 이미지는 이 브라우저에서 WebP로 줄여 저장돼요. 대체 텍스트에는 화면 내용을 짧게 적어줘요.</p><div id="cover"></div><div id="gallery"></div><button id="add" type="button">주요 화면 추가</button></section>
+<div class="actions"><button class="primary" type="submit">Drive에 초안 저장</button><button id="publish" type="button" disabled>공개 게시</button></div>
+</form></div>
+<script>
+'use strict';
+const q=s=>document.querySelector(s);
+let token='', saved=null, busy=false, drafts=[];
+const form=q('#editor'),status=q('#status');
+function call(name,...args){return new Promise((ok,no)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args);});}
+function feedback(text){status.textContent=text;}
+function disable(value){busy=value;q('#publish').disabled=value||!saved;document.querySelectorAll('button[type="submit"],#login button').forEach(x=>x.disabled=value);}
+async function run(fn){if(busy)return;disable(true);try{await fn();}catch(e){feedback(e?.message||String(e));}finally{disable(false);}}
+q('#login').onsubmit=e=>{e.preventDefault();run(async()=>{token=await call('login',q('#password').value);q('#password').value='';drafts=await call('listDrafts',token);q('#access').hidden=true;q('#desk').hidden=false;openDraft(null);feedback('초안은 공개되지 않아요.');});};
+function makeField(title,p,locked){
+  const el=document.createElement('fieldset'),legend=document.createElement('legend');
+  legend.textContent=title;el.append(legend);el.asset=p||null;
+  ['이미지 선택','대체 텍스트','캡션 (선택)'].forEach((t,i)=>{
+    const l=document.createElement('label'), inp=document.createElement('input');l.append(t,inp);
+    inp.className=['file','alt','caption'][i];inp.type=i===0?'file':'text';
+    if(i===0){inp.accept='image/*';if(p)l.prepend('기존 이미지 있음 · ');}
+    else{inp.value=(i===1?p?.alt:p?.caption)||'';inp.maxLength=i===1?170:360;}
+    el.append(l);
+  });
+  const remove=document.createElement('button');remove.type='button';remove.textContent='이미지 제거';
+  remove.onclick=()=>{if(locked)el.replaceWith(makeField(title,null,true));else el.remove();};
+  el.append(remove);return el;
+}
+function refreshPicker(){
+  const p=q('#pick');p.replaceChildren(new Option('새 프로젝트', ''));
+  drafts.forEach(d=>p.append(new Option(d.title,d.slug)));p.value=saved?.slug||'';
+}
+function openDraft(d){
+  saved=d;form.reset();refreshPicker();
+  ['title','slug','category','role','period','tools','summary','liveUrl','challenge','approach','outcome'].forEach(k=>form.elements[k].value=d?.[k]??d?.sections?.[k]??'');
+  form.elements.slug.readOnly=!!d;
+  q('#cover').replaceChildren(makeField('대표 이미지',d?.cover,true));
+  q('#gallery').replaceChildren(...(d?.gallery||[]).map(x=>makeField('주요 화면',x,false)));
+  disable(busy);
+}
+q('#pick').onchange=e=>openDraft(drafts.find(x=>x.slug===e.target.value)||null);
+q('#new').onclick=()=>openDraft(null);
+q('#add').onclick=()=>{const g=q('#gallery');if(g.children.length<8)g.append(makeField('주요 화면',null,false));else feedback('주요 화면은 8장까지 등록할 수 있어요.');};
+async function compress(file){
+  if(file.size>24e6)throw Error('24MB 이하 이미지를 선택해 주세요.');
+  const bitmap=await createImageBitmap(file),c=document.createElement('canvas');
+  try{
+    const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+    c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
+    c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);
+    for(let quality=.84;quality>=.39;quality-=.09){
+      const data=c.toDataURL('image/webp',quality);
+      if(data.startsWith('data:image/webp;base64,')&&data.length<1.64e6)return data;
+    }
+    throw Error('이미지를 WebP로 변환하지 못했어요. 크기를 줄여 다시 시도해 주세요.');
+  }finally{bitmap.close();}
+}
+async function payload(el){
+  const f=el.querySelector('.file').files[0];
+  if(!f&&!el.asset)return null;
+  const alt=el.querySelector('.alt').value.trim(),caption=el.querySelector('.caption').value.trim();
+  if(!alt)throw Error('이미지마다 대체 텍스트를 적어 주세요.');
+  return f?{alt,caption,data:await compress(f)}:{alt,caption,hash:el.asset.hash};
+}
+async function current(){
+  return {...Object.fromEntries(new FormData(form)),previousSlug:saved?.slug||'',revision:saved?.revision||'',cover:await payload(q('#cover fieldset')),gallery:(await Promise.all([...q('#gallery').children].map(payload))).filter(Boolean)};
+}
+async function save(){
+  const d=await call('saveDraft',token,await current());
+  drafts=[...drafts.filter(x=>x.slug!==d.slug),d];openDraft(d);return d;
+}
+form.onsubmit=e=>{e.preventDefault();run(async()=>{feedback('Drive에 저장 중…');await save();feedback('비공개 Drive에 초안을 저장했어요.');});};
+q('#publish').onclick=()=>{if(!saved||!form.reportValidity())return;if(!confirm('지금 입력한 내용과 이미지를 공개 포트폴리오에 게시할까요?'))return;run(async()=>{feedback('초안 저장 후 공개 게시 중…');const d=await save();const x=await call('publishDraft',token,d.slug,d.revision);if(x.merged){feedback('공개 브랜치에 반영했어요. 사이트 빌드까지 잠시 걸릴 수 있어요.');}else{feedback('저장소 규칙에 따라 게시 요청을 열었어요. GitHub에서 병합하면 공개돼요. ');if(/^https:\/\/github\.com\/bunnyoon326\/VANI-portfolio\/pull\/\d+$/.test(x.prUrl||'')){const a=document.createElement('a');a.href=x.prUrl;a.textContent='게시 요청 열기';a.style.color='#cfbcff';status.append(a);}}});};
+</script></body></html>
